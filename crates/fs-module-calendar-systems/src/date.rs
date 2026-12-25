@@ -4,6 +4,7 @@
 //! both conversions are total.
 
 use std::fmt;
+use std::str::FromStr;
 
 use fs_kernel_types::Date;
 use fs_kernel_types::coded::Coded;
@@ -105,4 +106,59 @@ impl fmt::Display for SystemDate {
             self.system
         )
     }
+}
+
+impl FromStr for SystemDate {
+    type Err = Coded<CalendarCode>;
+
+    /// Reads the written form that `Display` makes: `5787-04L-05 hebrew`. Digits only, exactly one `-` between the
+    /// three numbers (a leading `-` is the sign of the year), `L` straight after the month for a leap month, one space,
+    /// the keyword of a registered system. The day must exist in that system, as for [`SystemDate::new`].
+    ///
+    /// # Errors
+    /// [`CalendarCode::DateText`] for any other shape; [`CalendarCode::UnknownSystem`] for a keyword the registry does
+    /// not have; [`CalendarCode::MonthNumber`], [`CalendarCode::NoSuchDate`] and [`CalendarCode::OutOfRange`] as for
+    /// [`SystemDate::new`].
+    fn from_str(text: &str) -> Result<Self, Self::Err> {
+        let bad = || CalendarCode::DateText.failure();
+        let (numbers, keyword) = text.split_once(' ').ok_or_else(bad)?;
+        if keyword.is_empty() || keyword.bytes().any(|b| b.is_ascii_whitespace()) {
+            return Err(bad());
+        }
+        let (negative, unsigned) = match numbers.strip_prefix('-') {
+            Some(rest) => (true, rest),
+            None => (false, numbers),
+        };
+        let mut parts = unsigned.split('-');
+        let (Some(year), Some(month), Some(day), None) =
+            (parts.next(), parts.next(), parts.next(), parts.next())
+        else {
+            return Err(bad());
+        };
+        let (month, leap) = match month.strip_suffix('L') {
+            Some(digits) => (digits, true),
+            None => (month, false),
+        };
+        let year = digits(year, 6).ok_or_else(bad)?;
+        let year = i32::try_from(year).map_err(|_| bad())?;
+        let month = u8::try_from(digits(month, 3).ok_or_else(bad)?)
+            .map_err(|_| CalendarCode::MonthNumber.failure())?;
+        let day = u8::try_from(digits(day, 3).ok_or_else(bad)?)
+            .map_err(|_| CalendarCode::NoSuchDate.failure())?;
+        let month = if leap {
+            SystemMonth::leap(month)?
+        } else {
+            SystemMonth::new(month)?
+        };
+        let system = CalendarSystem::parse(keyword)?;
+        Self::new(system, if negative { -year } else { year }, month, day)
+    }
+}
+
+/// A non-empty run of at most `longest` ASCII digits, as a number.
+fn digits(text: &str, longest: usize) -> Option<u32> {
+    if text.is_empty() || text.len() > longest || !text.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    text.parse().ok()
 }

@@ -23,6 +23,8 @@ pub enum CalendarCode {
     WeekRule,
     /// A weekday index at or past the length of the week.
     WeekIndex,
+    /// The text is not the written form of a system date (`year-month-day keyword`).
+    DateText,
 }
 
 impl ErrorCode for CalendarCode {
@@ -36,6 +38,7 @@ impl ErrorCode for CalendarCode {
         Self::EasterYear,
         Self::WeekRule,
         Self::WeekIndex,
+        Self::DateText,
     ];
 
     fn as_str(self) -> &'static str {
@@ -47,6 +50,7 @@ impl ErrorCode for CalendarCode {
             Self::EasterYear => "easter-year",
             Self::WeekRule => "week-rule",
             Self::WeekIndex => "week-index",
+            Self::DateText => "date-text",
         }
     }
 }

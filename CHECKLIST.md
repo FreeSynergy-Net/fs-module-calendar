@@ -28,4 +28,12 @@ These are the open items for this repo.
 - [ ] 21.12. LC-2: anniversary helpers · next_after, age_on and the missing-day rule as data, once the observance module needs them
 - [ ] 21.12. Rule shape for the data package importer · Per country: names, dayoff, zones, langs, days or states; examples fixed date, Easter offset, nth weekday, relative weekday; DE, AT, CH and US first
 
+Date inputs and places (cut of 08.12.2026, `.scratch/ideas/CUT-calendar-place-and-date-inputs.md`; every date or time value is an object). CAL-1 to CAL-5 are the cards of THIS repo; the rest of that cut belongs to other repos and is only named here.
+
+- [x] CAL-1 (25.12.2026): `SystemDate` reads its written form (`FromStr`, inverse of `Display`), so an input turns typed text into the checked object; hostile rows in `tests/written_form.rs`.
+- [ ] CAL-2: `SystemMonth` and `SystemDate` as value kinds of the kernel (kind name, `check`) once `fs-object-<kind>` decides whether a day in a named system is a kind of its own or a field pair of `date` + `calendar-system`; one object only, no second date type beside `fs_kernel_types::Date`. Ask the owner of the value kinds before building.
+- [ ] CAL-3: the date input primitive (`fs-components-when`, components repo) asks this module for `months_of(year)` and `month_shape` to draw a month in the person's calendar system; this repo only has to keep those two reads stable (read-only commands `calendar.month.shape`, `calendar.day.convert` are the module's later step, see above). Card for the components lane, nothing to build here.
+- [ ] CAL-4: month and weekday NAMES for the input come from the one DateNames text-object source (see the person/week card above), not from this crate; the input shows numbers until that source exists.
+- [ ] CAL-5: the place of an event (`Location`, module `place`) and the event `start`/`end` as `localDateTime` + `timeZone` are NOT this module's: they live in the place module, the event module and the components lane (cut sections R1 to R3). Nothing here; named so nobody builds a place field in the calendar.
+
 Prepared with the help of an AI assistant (Claude).
