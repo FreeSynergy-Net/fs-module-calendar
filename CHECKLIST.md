@@ -28,7 +28,7 @@ These are the open items for this repo.
 - [ ] 21.12. LC-2: anniversary helpers · next_after, age_on and the missing-day rule as data, once the observance module needs them
 - [ ] 21.12. Rule shape for the data package importer · Per country: names, dayoff, zones, langs, days or states; examples fixed date, Easter offset, nth weekday, relative weekday; DE, AT, CH and US first
 
-Date inputs and places (cut of 08.12.2026, `.scratch/ideas/CUT-calendar-place-and-date-inputs.md`; every date or time value is an object). CAL-1 to CAL-5 are the cards of THIS repo; the rest of that cut belongs to other repos and is only named here.
+Date inputs and places (the reviewed cut of 08.12.2026 on date inputs and places; every date or time value is an object). CAL-1 to CAL-5 are the cards of THIS repo; the rest of that cut belongs to other repos and is only named here.
 
 - [x] CAL-1 (25.12.2026): `SystemDate` reads its written form (`FromStr`, inverse of `Display`), so an input turns typed text into the checked object; hostile rows in `tests/written_form.rs`.
 - [ ] CAL-2: `SystemMonth` and `SystemDate` as value kinds of the kernel (kind name, `check`) once `fs-object-<kind>` decides whether a day in a named system is a kind of its own or a field pair of `date` + `calendar-system`; one object only, no second date type beside `fs_kernel_types::Date`. Ask the owner of the value kinds before building.

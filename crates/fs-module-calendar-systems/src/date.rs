@@ -113,7 +113,8 @@ impl FromStr for SystemDate {
 
     /// Reads the written form that `Display` makes: `5787-04L-05 hebrew`. Digits only, exactly one `-` between the
     /// three numbers (a leading `-` is the sign of the year), `L` straight after the month for a leap month, one space,
-    /// the keyword of a registered system. The day must exist in that system, as for [`SystemDate::new`].
+    /// the keyword of a registered system, and the text must be exactly what `Display` writes for that day (no other
+    /// spelling of the same day). The day must exist in that system, as for [`SystemDate::new`].
     ///
     /// # Errors
     /// [`CalendarCode::DateText`] for any other shape; [`CalendarCode::UnknownSystem`] for a keyword the registry does
@@ -151,7 +152,13 @@ impl FromStr for SystemDate {
             SystemMonth::new(month)?
         };
         let system = CalendarSystem::parse(keyword)?;
-        Self::new(system, if negative { -year } else { year }, month, day)
+        let value = Self::new(system, if negative { -year } else { year }, month, day)?;
+        // One value, one spelling: `2026-1-25` or `02026-12-25` are not what `Display` writes.
+        if value.to_string() == text {
+            Ok(value)
+        } else {
+            Err(bad())
+        }
     }
 }
 

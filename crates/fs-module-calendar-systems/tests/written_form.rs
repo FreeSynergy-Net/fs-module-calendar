@@ -58,6 +58,11 @@ fn written_form_refuses_what_is_not_that_shape() {
         "2026-12LL-25 gregory",
         "1234567-12-25 gregory",
         "2026-12-25 gregory ",
+        "2026-1-25 gregory",
+        "2026-012-025 gregory",
+        "02026-12-25 gregory",
+        "-0000-12-25 gregory",
+        "5787-4-5 hebrew",
         "2026-12-25\tgregory",
     ] {
         assert_eq!(
